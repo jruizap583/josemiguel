@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Reto - Escape Digital</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --error: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+
+    /* Barra de progreso superior */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .step-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #334155;
+      transition: background 0.3s ease;
+    }
+
+    .dot.active {
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .dot.completed {
+      background: var(--success);
+    }
+
+    /* Contenido del acertijo */
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .riddle-text {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      background: rgba(15, 23, 42, 0.5);
+      padding: 16px;
+      border-radius: 14px;
+      border-left: 4px solid var(--primary);
+    }
+
+    /* Formulario y botones */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid #334155;
+      background: #0f172a;
+      color: var(--text-main);
+      font-size: 1.1rem;
+      text-align: center;
+      letter-spacing: 1px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    button.btn-primary {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #0f172a;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    button.btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Pista desplegable */
+    .hint-section {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .btn-hint {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .hint-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      color: #fde047;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    /* Mensaje de error y animación de vibración */
+    .error-msg {
+      color: var(--error);
+      font-size: 0.9rem;
+      text-align: center;
+      min-height: 20px;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Pantalla Final */
+    .victory-icon {
+      font-size: 4rem;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .final-secret {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px dashed var(--success);
+      color: #86efac;
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 20px 0;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid #334155;
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 10px;
+      width: 100%;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container" id="app-card">
+    <!-- Cabecera de progreso -->
+    <div class="progress-header" id="progress-header">
+      <span class="step-badge" id="level-badge">Fase 1 de 3</span>
+      <div class="dots" id="dots-container"></div>
+    </div>
+
+    <!-- Contenedor dinámico del juego -->
+    <div id="game-screen">
+      <h1 id="riddle-title">Título del acertijo</h1>
+      <div class="riddle-text" id="riddle-body">Texto del acertijo...</div>
+
+      <div class="input-group">
+        <input type="text" id="answer-input" placeholder="Escribe la clave aquí..." autocomplete="off">
+        <button class="btn-primary" id="submit-btn">Desbloquear</button>
+      </div>
+      <div class="error-msg" id="error-msg"></div>
+
+      <div class="hint-section">
+        <button class="btn-hint" id="hint-btn">¿Necesitas una pista?</button>
+        <div class="hint-box" id="hint-box"></div>
+      </div>
+    </div>
+
+    <!-- Pantalla final (oculta al inicio) -->
+    <div id="victory-screen" style="display: none;">
+      <div class="victory-icon">🔓</div>
+      <h1 style="text-align: center;">¡Reto Completado!</h1>
+      <p style="color: var(--text-muted); text-align: center; margin-top: 8px;">
+        Has superado todas las pruebas José Miguel!!. El siguiente reto es:
+      </p>
+      <div class="final-secret" id="final-message">
+        Tienes que ir a Secretaría y preguntar por Bea (la Secretaria): Ella te dará un sobre cerrado con tu nombre. Puedes abrir el sobre y lo que hay dentro, me lo tienes que entregar<br>
+        <span style="font-size: 0.9rem; font-weight: normal;">(No tengas reparo que Bea es estupenda)</span>
+      </div>
+      <button class="btn-reset" id="reset-btn">Reiniciar juego</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN DE TUS ACERTIJOS (EDITA AQUÍ)
+    // ==========================================
+  
+    const LEVELS = [
+  {
+    title: "El Vigilante Silencioso",
+    riddle: "Tengo agujas pero no sé coser, tengo números pero no sé leer. ¿Qué soy?",
+    answer: "reloj",
+    alternatives: ["un reloj", "el reloj"],
+    hint: "Lo miras cuando tienes prisa."
+  },
+ {
+    title: "La Secuencia del Candado",
+    riddle: "En la pared de la celda hay una serie grabada a cuchillo, pero falta el último número para abrir la cerradura:<br><br><strong>1 - 1 - 2 - 3 - 5 - 8 - ?</strong><br><br>¿Qué número va en la interrogación?",
+    answer: "13",
+    alternatives: ["trece"],
+    hint: "Suma los dos números anteriores para obtener el siguiente (Sucesión de Fibonacci)."
+  },
+  {
+    title: "La Paradoja del Tiempo",
+    riddle: "Ayer fue mañana y mañana será ayer. ¿Qué día de la semana es hoy si el pasado mañana de ayer fue martes?",
+    answer: "miercoles",
+    alternatives: ["el miercoles"],
+    hint: "El 'pasado mañana de ayer' es exactamente lo mismo que 'mañana'."
+  },
+];
+
+    // ==========================================
+    // LÓGICA DEL JUEGO (NO ES NECESARIO TOCAR)
+    // ==========================================
+    let currentLevel = parseInt(localStorage.getItem('nfc_riddle_level')) || 0;
+
+    const appCard = document.getElementById('app-card');
+    const levelBadge = document.getElementById('level-badge');
+    const dotsContainer = document.getElementById('dots-container');
+    const riddleTitle = document.getElementById('riddle-title');
+    const riddleBody = document.getElementById('riddle-body');
+    const answerInput = document.getElementById('answer-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorMsg = document.getElementById('error-msg');
+    const hintBtn = document.getElementById('hint-btn');
+    const hintBox = document.getElementById('hint-box');
+    const gameScreen = document.getElementById('game-screen');
+    const victoryScreen = document.getElementById('victory-screen');
+    const progressHeader = document.getElementById('progress-header');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Normaliza texto (quita tildes, espacios extra y pasa a minúsculas)
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    // Dibuja los puntos de progreso
+    function renderDots() {
+      dotsContainer.innerHTML = '';
+      LEVELS.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.classList.add('dot');
+        if (idx < currentLevel) dot.classList.add('completed');
+        if (idx === currentLevel) dot.classList.add('active');
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    // Carga el nivel actual
+    function loadLevel() {
+      // Permite saltar de nivel por URL si usas varias etiquetas NFC (ej: ?nivel=2)
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlLevel = parseInt(urlParams.get('nivel'));
+      if (!isNaN(urlLevel) && urlLevel >= 1 && urlLevel <= LEVELS.length) {
+        currentLevel = urlLevel - 1;
+        localStorage.setItem('nfc_riddle_level', currentLevel);
+        // Limpia la URL para no revelar parámetros
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
+      if (currentLevel >= LEVELS.length) {
+        showVictory();
+        return;
+      }
+
+      const levelData = LEVELS[currentLevel];
+      levelBadge.textContent = `Fase ${currentLevel + 1} de ${LEVELS.length}`;
+      riddleTitle.textContent = levelData.title;
+      riddleBody.innerHTML = levelData.riddle;
+      hintBox.textContent = levelData.hint;
+      
+      // Resetear estados visuales
+      answerInput.value = '';
+      errorMsg.textContent = '';
+      hintBox.style.display = 'none';
+      renderDots();
+    }
+
+    // Comprueba la respuesta
+    function checkAnswer() {
+      const userAnswer = normalizeText(answerInput.value);
+      if (!userAnswer) return;
+
+      const levelData = LEVELS[currentLevel];
+      const validAnswers = [levelData.answer, ...(levelData.alternatives || [])].map(normalizeText);
+
+      if (validAnswers.includes(userAnswer)) {
+        // Vibración de éxito en móviles
+        if (navigator.vibrate) navigator.vibrate([50, 50, 100]);
+        
+        currentLevel++;
+        localStorage.setItem('nfc_riddle_level', currentLevel);
+        loadLevel();
+      } else {
+        // Vibración y animación de error
+        if (navigator.vibrate) navigator.vibrate(200);
+        errorMsg.textContent = "Clave incorrecta. Inténtalo de nuevo.";
+        appCard.classList.remove('shake');
+        void appCard.offsetWidth; // Reinicia la animación CSS
+        appCard.classList.add('shake');
+      }
+    }
+
+    function showVictory() {
+      progressHeader.style.display = 'none';
+      gameScreen.style.display = 'none';
+      victoryScreen.style.display = 'block';
+    }
+
+    // Eventos
+    submitBtn.addEventListener('click', checkAnswer);
+    answerInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+
+    hintBtn.addEventListener('click', () => {
+      hintBox.style.display = hintBox.style.display === 'none' ? 'block' : 'none';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      localStorage.removeItem('nfc_riddle_level');
+      currentLevel = 0;
+      progressHeader.style.display = 'flex';
+      gameScreen.style.display = 'block';
+      victoryScreen.style.display = 'none';
+      loadLevel();
+    });
+
+    // Iniciar juego
+    loadLevel();
+  </script>
+</body>
+</html>
